@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    // Where our code lives, and where compiled code goes
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    // Modern JavaScript with ES modules (import / export), same as class
+    "module": "esnext",
+    "target": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["esnext"],
+    "types": ["node"],
+
+    // Strict mode is required by the assignment (it includes noImplicitAny)
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+
+    // Same safety options used in the Module 9 class code
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true,
+
+    "sourceMap": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}
