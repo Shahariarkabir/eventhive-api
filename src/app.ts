@@ -1,0 +1,33 @@
+import express, {
+  type Application,
+  type Request,
+  type Response,
+} from "express";
+import cors from "cors";
+import { authRoute } from "./modules/auth/auth.route";
+import { globalErrorHandler, notFound } from "./middleware/error.middleware";
+
+const app: Application = express();
+
+// Middlewares that run on every request (Module 9-1)
+app.use(cors());
+app.use(express.json()); // reads JSON request bodies into req.body
+app.use(express.urlencoded({ extended: true }));
+
+// Root route, a quick check that the server is alive
+app.get("/", (req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "EventHive API is running",
+  });
+});
+
+// Module routes (Module 8-3: modular pattern)
+app.use("/api/v1/auth", authRoute);
+// Events and bookings routes are added on Day 2 and Day 3.
+
+// These two must come last: unknown routes, then the global error handler
+app.use(notFound);
+app.use(globalErrorHandler);
+
+export default app;
