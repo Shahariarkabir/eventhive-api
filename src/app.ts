@@ -5,6 +5,8 @@ import express, {
 } from "express";
 import cors from "cors";
 import { authRoute } from "./modules/auth/auth.route";
+import { eventRoute } from "./modules/event/event.route";
+import { bookingRoute } from "./modules/booking/booking.route";
 import { globalErrorHandler, notFound } from "./middleware/error.middleware";
 
 const app: Application = express();
@@ -24,7 +26,8 @@ app.get("/", (req: Request, res: Response) => {
 
 // Module routes (Module 8-3: modular pattern)
 app.use("/api/v1/auth", authRoute);
-// Events and bookings routes are added on Day 2 and Day 3.
+app.use("/api/v1/events", eventRoute);
+app.use("/api/v1/bookings", bookingRoute);
 
 // These two must come last: unknown routes, then the global error handler
 app.use(notFound);
