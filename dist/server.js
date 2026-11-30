@@ -857,16 +857,20 @@ var app_default = app;
 
 // src/server.ts
 var main = async () => {
+  app_default.listen(env_default.port, () => {
+    console.log(`EventHive server is running on port ${env_default.port}`);
+  });
   try {
     const result = await pool.query("SELECT NOW()");
     console.log("Database connected at:", result.rows[0]?.now);
     await initDB();
-    app_default.listen(env_default.port, () => {
-      console.log(`EventHive server is running on port ${env_default.port}`);
-    });
   } catch (error) {
     console.log("Failed to connect to the database", error);
   }
 };
 main();
+var server_default = app_default;
+export {
+  server_default as default
+};
 //# sourceMappingURL=server.js.map
