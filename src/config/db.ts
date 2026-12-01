@@ -7,6 +7,12 @@ export const pool = new Pool({
   connectionString: config.database_url,
 });
 
+// If an idle connection drops (for example the database went to sleep),
+// log it instead of letting the error crash the server.
+pool.on("error", (error) => {
+  console.log("Database pool error:", error.message);
+});
+
 // Creates the three tables if they do not exist yet (Module 7-5, 8-5).
 // The rules from the assignment are also enforced here with CHECK, UNIQUE,
 // NOT NULL and FOREIGN KEY, so bad data can never be saved, even by mistake.
@@ -58,4 +64,20 @@ export const initDB = async () => {
   `);
 
   console.log("Database tables are ready");
+};
+
+// Remembers the single initDB() run, so the tables are only created once per server start.
+let dbReady: Promise<void> | null = null;
+
+// Any part of the app can await this before using the database.
+// The first call runs initDB(); later calls reuse the same promise.
+// If it fails, the promise is cleared so the next request tries again.
+export const ensureDB = (): Promise<void> => {
+  if (!dbReady) {
+    dbReady = initDB().catch((error: unknown) => {
+      dbReady = null;
+      throw error;
+    });
+  }
+  return dbReady;
 };
