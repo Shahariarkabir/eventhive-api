@@ -33,6 +33,9 @@ var env_default = config;
 var pool = new Pool({
   connectionString: env_default.database_url
 });
+pool.on("error", (error) => {
+  console.log("Database pool error:", error.message);
+});
 var initDB = async () => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
@@ -77,6 +80,16 @@ var initDB = async () => {
     )
   `);
   console.log("Database tables are ready");
+};
+var dbReady = null;
+var ensureDB = () => {
+  if (!dbReady) {
+    dbReady = initDB().catch((error) => {
+      dbReady = null;
+      throw error;
+    });
+  }
+  return dbReady;
 };
 
 // src/utils/AppError.ts
@@ -848,6 +861,14 @@ app.get("/", (req, res) => {
     message: "EventHive API is running"
   });
 });
+app.use("/api/v1", async (req, res, next) => {
+  try {
+    await ensureDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
 app.use("/api/v1/bookings", bookingRoute);
@@ -860,12 +881,12 @@ var main = async () => {
   app_default.listen(env_default.port, () => {
     console.log(`EventHive server is running on port ${env_default.port}`);
   });
-  try {
-    const result = await pool.query("SELECT NOW()");
-    console.log("Database connected at:", result.rows[0]?.now);
-    await initDB();
-  } catch (error) {
-    console.log("Failed to connect to the database", error);
+  if (!process.env.VERCEL) {
+    try {
+      await ensureDB();
+    } catch (error) {
+      console.log("Failed to connect to the database", error);
+    }
   }
 };
 main();
