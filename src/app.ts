@@ -1,5 +1,6 @@
 import express, {
   type Application,
+  type NextFunction,
   type Request,
   type Response,
 } from "express";
@@ -8,6 +9,7 @@ import { authRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
 import { bookingRoute } from "./modules/booking/booking.route";
 import { globalErrorHandler, notFound } from "./middleware/error.middleware";
+import { ensureDB } from "./config/db";
 
 const app: Application = express();
 
@@ -22,6 +24,18 @@ app.get("/", (req: Request, res: Response) => {
     success: true,
     message: "EventHive API is running",
   });
+});
+
+// Before any API route runs, make sure the tables exist.
+// This matters on Vercel: the server there is started fresh (and paused) between
+// requests, so the first API request after a start waits here for initDB() to finish.
+app.use("/api/v1", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await ensureDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Module routes (Module 8-3: modular pattern)
