@@ -5,7 +5,7 @@ EventHive is the backend for an event and ticket booking platform. Organizers cr
 Built for Programming Hero Level 2 (Batch 8), Assignment 2.
 
 - **Live API:** https://eventhive-api-nine.vercel.app
-- **Interview video:** _added after recording_
+- **Interview video:** https://youtu.be/9AP0TGXaoHQ
 
 ## Tech stack
 
